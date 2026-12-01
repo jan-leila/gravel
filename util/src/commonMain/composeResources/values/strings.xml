@@ -8,4 +8,8 @@
     <string name="system">System</string>
     <string name="webview_page_stopped">This page stopped working.</string>
     <string name="webview_settings_page_stopped">The settings page stopped working. Open it again to retry.</string>
+    <string name="webview_settings_download_saved">File saved.</string>
+    <string name="webview_settings_download_failed">The file could not be saved.</string>
+    <string name="webview_settings_download_too_large">The file is too large to save.</string>
+    <string name="webview_settings_download_unsupported">This settings page tried a download Gravel does not support.</string>
 </resources>
