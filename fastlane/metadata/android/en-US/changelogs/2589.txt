@@ -1,0 +1,3 @@
+Watchapp settings pages can save files.
+
+When a watchapp's settings page offers a file to download, Gravel now opens Android's "Save to…" picker and writes the file where you choose, instead of doing nothing. Files up to 4 MB are supported.
