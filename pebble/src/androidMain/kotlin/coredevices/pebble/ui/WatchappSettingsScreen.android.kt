@@ -3,6 +3,7 @@ package coredevices.pebble.ui
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
@@ -17,6 +18,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalContext
+import com.anopticlabs.gravel.pkjs.rememberSettingsPageDownloadListener
 import com.anopticlabs.gravel.ui.RendererGoneAwareWebViewClient
 import com.multiplatform.webview.web.AccompanistWebChromeClient
 import com.multiplatform.webview.web.NativeWebView
@@ -91,12 +93,20 @@ internal actual fun rememberPlatformWebViewParams(onRendererGone: () -> Unit): P
         val uris = parseFileChooserResult(result.resultCode, result.data)
         pending.getAndSet(null)?.onReceiveValue(uris)
     }
-    return remember(launcher) {
+    val downloadListener = rememberSettingsPageDownloadListener()
+    return remember(launcher, downloadListener) {
         PlatformWebViewParams(
-            client = RendererGoneAwareWebViewClient { view, _ ->
+            client = object : RendererGoneAwareWebViewClient({ view, _ ->
                 goneView.set(view)
                 Toast.makeText(context, stoppedMessage, Toast.LENGTH_LONG).show()
                 currentOnRendererGone()
+            }) {
+                // The library hands the view to its clients but not to these params, so the
+                // listener goes on at each page start, ahead of any user-started download.
+                override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
+                    view.setDownloadListener(downloadListener)
+                    super.onPageStarted(view, url, favicon)
+                }
             },
             chromeClient = object : AccompanistWebChromeClient() {
                 override fun onShowFileChooser(
